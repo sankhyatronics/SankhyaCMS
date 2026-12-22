@@ -40,7 +40,7 @@ async function mount(setKeyAfterConnect: string | null): Promise<CookieConsent> 
   return element;
 }
 
-const barShown = (element: CookieConsent) => element.shadowRoot?.querySelector('button.accept') != null;
+const barShown = (element: CookieConsent) => element.shadowRoot?.querySelector('button.accept') !== null;
 
 describe('a stored choice', () => {
   it('shows the bar when nothing is stored', async () => {
