@@ -696,4 +696,37 @@ describe('the optional settings', () => {
     const element = await mount();
     expect(element.shadowRoot?.querySelector('.privacy')).toBeNull();
   });
+
+  it('marks the company field required by default', async () => {
+    const element = await mount();
+    expect(element.companyRequired).toBe(true);
+    expect($<HTMLInputElement>(element, '#cf-company').required).toBe(true);
+    expect($(element, 'label[for="cf-company"] .sr-only').textContent).toContain('(required)');
+  });
+
+  it('makes the company field optional with company-required="false" and submits an empty company', async () => {
+    const element = await mount({}, { 'company-required': 'false' });
+    expect(element.companyRequired).toBe(false);
+    expect($<HTMLInputElement>(element, '#cf-company').required).toBe(false);
+    expect(element.shadowRoot?.querySelector('label[for="cf-company"] .sr-only')).toBeNull();
+
+    const mock = stubFetch(answer(201, { ok: true }));
+    fill(element, { ...VALID, company: '' });
+    submit(element);
+    await vi.waitFor(() => expect(mock).toHaveBeenCalledTimes(1));
+
+    const body = JSON.parse(String((mock.mock.calls[0][1] as RequestInit).body));
+    expect(body.company).toBe('');
+  });
+
+  it('still blocks an empty company by default', async () => {
+    const element = await mount();
+    const mock = stubFetch(answer(201, { ok: true }));
+    fill(element, { ...VALID, company: '' });
+    submit(element);
+    await element.updateComplete;
+
+    expect(mock).not.toHaveBeenCalled();
+    expect($(element, '#cf-company-error').textContent).toBe('Company is required.');
+  });
 });

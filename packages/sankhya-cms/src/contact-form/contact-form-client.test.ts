@@ -82,6 +82,27 @@ describe('validateContact: name, company (required, length)', () => {
   });
 });
 
+describe('validateContact: company when optional (companyRequired: false)', () => {
+  const optionalCompany = { ...options, companyRequired: false };
+
+  it('accepts an empty company', () => {
+    expect(validateContact(withValues({ company: '' }), optionalCompany).company).toBeUndefined();
+    expect(validateContact(withValues({ company: '   ' }), optionalCompany).company).toBeUndefined();
+  });
+
+  it('still length-checks a non-empty company (120 ok, 121 rejected)', () => {
+    expect(validateContact(withValues({ company: 'c'.repeat(120) }), optionalCompany).company).toBeUndefined();
+    expect(validateContact(withValues({ company: 'c'.repeat(121) }), optionalCompany).company).toBe(
+      'Company must be 120 characters or fewer.'
+    );
+  });
+
+  it('still requires the company when companyRequired is true or omitted', () => {
+    expect(validateContact(withValues({ company: '' }), { ...options, companyRequired: true }).company).toBe('Company is required.');
+    expect(validateContact(withValues({ company: '' }), options).company).toBe('Company is required.');
+  });
+});
+
 describe('validateContact: email', () => {
   // local part of 64, '@', and a domain of 189: 254 in total; one more character makes 255.
   const address = (domainLength: number) => `${'a'.repeat(64)}@${'b'.repeat(domainLength - 4)}.com`;

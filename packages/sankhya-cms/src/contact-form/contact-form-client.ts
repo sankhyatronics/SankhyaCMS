@@ -118,6 +118,8 @@ export interface ContactValidationOptions {
   labels: ContactFieldLabels;
   topics: readonly ContactTopic[];
   messages: ContactErrorMessages;
+  /** Whether the company is required. Default true. When false, an empty company is valid. */
+  companyRequired?: boolean;
 }
 
 /** The request body. Exactly these keys, always. */
@@ -154,7 +156,7 @@ export function fillTemplate(template: string, values: Record<string, string | n
 
 /** Checks the values the way the server does. Only failing fields appear in the result. */
 export function validateContact(values: ContactValues, options: ContactValidationOptions): ContactErrors {
-  const { labels, topics, messages } = options;
+  const { labels, topics, messages, companyRequired = true } = options;
   const errors: ContactErrors = {};
   const name = values.name.trim();
   const email = values.email.trim();
@@ -172,8 +174,9 @@ export function validateContact(values: ContactValues, options: ContactValidatio
   else if (codePointLength(email) > CONTACT_LIMITS.emailMax) errors.email = tooLong('email', CONTACT_LIMITS.emailMax);
   else if (!EMAIL_PATTERN.test(email)) errors.email = messages.invalidEmail;
 
-  if (company === '') errors.company = required('company');
-  else if (codePointLength(company) > CONTACT_LIMITS.companyMax) errors.company = tooLong('company', CONTACT_LIMITS.companyMax);
+  if (company === '') {
+    if (companyRequired) errors.company = required('company');
+  } else if (codePointLength(company) > CONTACT_LIMITS.companyMax) errors.company = tooLong('company', CONTACT_LIMITS.companyMax);
 
   if (phone !== '') {
     if (codePointLength(phone) > CONTACT_LIMITS.phoneMax) errors.phone = tooLong('phone', CONTACT_LIMITS.phoneMax);

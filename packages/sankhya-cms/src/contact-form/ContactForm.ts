@@ -422,6 +422,10 @@ export class ContactForm extends LitElement {
   @property({ attribute: 'show-phone', converter: { fromAttribute: (value: string | null) => value !== 'false' } })
   showPhone = true;
 
+  /** Set `company-required="false"` to make the Company field optional (no required mark; an empty company is accepted). */
+  @property({ attribute: 'company-required', converter: { fromAttribute: (value: string | null) => value !== 'false' } })
+  companyRequired = true;
+
   /** Language sent with the message. Empty uses the page's `lang`, or `en`. */
   @property({ type: String })
   locale = '';
@@ -618,7 +622,12 @@ export class ContactForm extends LitElement {
     const values = this.readValues(form);
     // A new attempt replaces the previous answer, so an old success note does not stay up beside new errors.
     this.outcome = null;
-    const errors = validateContact(values, { labels: this.labels(), topics: this.topicList, messages: this.messages() });
+    const errors = validateContact(values, {
+      labels: this.labels(),
+      topics: this.topicList,
+      messages: this.messages(),
+      companyRequired: this.companyRequired
+    });
     this.errors = errors;
     this.alertText = '';
     this.alertOwn = false;
@@ -942,7 +951,7 @@ export class ContactForm extends LitElement {
             type: 'text',
             autocomplete: 'organization',
             placeholder: this.companyPlaceholder,
-            required: true
+            required: this.companyRequired
           })}
           ${this.showPhone
             ? this.renderInput('phone', this.phoneLabel, { type: 'tel', autocomplete: 'tel', inputmode: 'tel', required: false })
