@@ -30,10 +30,11 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
-      - run: pnpm typecheck
       - run: pnpm build
         env:
           NODE_OPTIONS: --max-old-space-size=8192
+      # Typecheck needs the built core types (dist), so it runs after the build.
+      - run: pnpm typecheck
 
       # pnpm pack rewrites `workspace:` ranges; npm publishes the tarball (npm does the OIDC exchange). Core goes first.
       - name: Publish @sankhyatronics/sankhya-cms
