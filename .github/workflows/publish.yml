@@ -29,6 +29,8 @@ jobs:
           package-manager-cache: false # never use caching in release builds
 
       - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
       - run: pnpm build
         env:
           NODE_OPTIONS: --max-old-space-size=8192

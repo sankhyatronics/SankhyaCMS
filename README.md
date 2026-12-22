@@ -30,7 +30,7 @@ pnpm lint | typecheck | build | test
 pnpm update-version   # stamps the root version into every package
 ```
 
-Publishing runs from `.github/workflows/publish.yml` (npmjs, needs the `NPM_TOKEN` secret).
+Publishing runs from `.github/workflows/publish.yml` on a GitHub release (or a manual run, which defaults to a dry run). It publishes to npmjs with trusted publishing (OIDC), so no `NPM_TOKEN` secret is needed.
 
 ## Publishing from local
 

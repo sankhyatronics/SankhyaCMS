@@ -1,0 +1,63 @@
+schema: spec-driven
+
+# Project context
+context: |
+  Public repo with two published packages: packages/sankhya-cms (Lit, st-* elements) 
+  and packages/sankhya-cms-react (thin React wrappers + JSON renderer).
+  - Every base component is implemented once, in Lit. The React package only wraps
+    (props/events -> st-* tags); never put UI logic on the React side.
+  - Consumers (apps via @sankhyatronics/suite-components, and SankhyaPortals) install
+    published versions. Changes must be backward compatible; new options must be optional.
+  - Dependency direction is one-way: apps and SankhyaPortals depend on these packages,
+    never the reverse. Do not import suite-*, auth-core, api-client or other apps packages.
+    Theme registry and applyTheme live in sankhya-cms/theming for that reason.
+  - The JSON contract (ComponentNode, componentTags, validatePage, patchNodeById) lives in
+    sankhya-cms/schema, framework-free, with fixtures in packages/sankhya-cms/test/fixtures
+    and scripts/migrate-json.mjs. Bindings only render it. A new base component needs its
+    Lit element, a componentTags entry and a binding wrapper; guard tests fail if they disagree.
+  - A new component needs a folder under packages/sankhya-cms/src/, an exports entry, and
+    a place in the tsup source list.
+  - Document properties, slots and events with JSDoc in the Lit element, not in docs:
+    storybook and the SankhyaPortals docs are generated from custom-elements.json, which
+    must stay in the package's files. Docs themselves live in SankhyaPortals, not here.
+  - Tooling constraints: Node 26, oxlint only, simplified flat JSON (ComponentNode), keep
+    dependencies at latest except TypeScript, which is pinned to 6.0.x (TS 7 breaks tsup dts).
+  - Publishing: .github/workflows/publish.yml (on release, or manual dry run) publishes both
+    packages to npmjs.
+  - Storybook (storybook/ workspace, reads packages/sankhya-cms/custom-elements.json) deploys
+    via storybook-hostinger.yml (manual; SSH + rsync to sankhyacms.sankhyatronics.com on
+    Hostinger, using repository settings HOSTINGER_WEB_*). Build order is handled by pnpm
+    (core first).
+  - Workspace: pnpm 12 monorepo (packages/*, tooling/*, storybook). Dependency versions come
+    from the catalog: in pnpm-workspace.yaml; internal deps use workspace:. All packages share
+    the root version, stamped by `pnpm update-version` (a new package must be added to
+    scripts/version-manager.mjs).
+  - This repo is a UI component library only. It has no backend, database, authentication,
+    authorization, multitenancy, licensing or subscription logic. st-booking and
+    st-contact-form call external HTTP APIs (Suite Core public bookings API; a contact
+    endpoint; the consuming app passes the real URL, stories use placeholders) whose server-side rules stay authoritative; the client limits mirror the
+    server's and must be changed together with it. Do not write specs for those capabilities here.
+  - Components: Lit elements named st-*, registered with @customElement, one folder per
+    component under packages/sankhya-cms/src/ (Component.ts, ComponentEvents.ts, index.ts).
+    Styling uses --st-cms-* CSS custom properties from cms-theme.css / themes.css.
+    DOM-free logic is kept apart from the element (for example booking-client.ts,
+    contact-form-client.ts) so it can be unit-tested.
+  - Tests: Vitest; element tests use `// @vitest-environment jsdom` and sit beside the source
+    as *.test.ts(x). Schema guard tests check that componentTags, the Lit elements and the React
+    wrappers agree.
+
+rules:
+  proposal:
+    - State the effect on the published packages' public API (exports, element attributes, events, JSON props) and keep it backward compatible.
+    - Name which of sankhya-cms, sankhya-cms-react and storybook are touched.
+  specs:
+    - Describe observable behaviour of st-* elements (attributes/properties, slots, events, rendering) or of the schema/theming/React-renderer contract. Do not specify server behaviour.
+  tasks:
+    - For a new base component include its Lit element, exports entry, tsup source list entry, componentTags entry, React wrapper and JSDoc. Add a Storybook story too (every component has one).
+    - Include unit tests for changed logic.
+
+operations:
+  apply:
+    guidance:
+      - Run `pnpm lint`, `pnpm typecheck` and `pnpm test` before reporting a task done; run `pnpm build` when exports, the tsup list or custom-elements.json are affected.
+

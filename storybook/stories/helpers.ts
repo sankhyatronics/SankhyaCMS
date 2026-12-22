@@ -12,3 +12,13 @@ export function renderElement(tag: string, inner = '') {
     return element;
   };
 }
+
+/** Story decorator: wraps the rendered element in a div with the given inline style. */
+export function wrapWith(style: string) {
+  return (story: () => unknown): HTMLElement => {
+    const wrapper = document.createElement('div');
+    wrapper.setAttribute('style', style);
+    wrapper.append(story() as Node);
+    return wrapper;
+  };
+}
